@@ -82,7 +82,13 @@ flutter build apk --debug
 flutter build ios --simulator --debug
 ```
 
-The iOS command requires macOS and Xcode. Typical outputs are `build/app/outputs/flutter-apk/app-debug.apk` and `build/ios/iphonesimulator/Runner.app`. Android release builds currently use debug signing. Configure production signing before distributing a release. No automated release pipeline is defined in this project.
+The iOS command requires macOS and Xcode. Typical outputs are `build/app/outputs/flutter-apk/app-debug.apk` and `build/ios/iphonesimulator/Runner.app`. Android release builds currently use debug signing. Configure production signing before distributing a release.
+
+### Android build downloads
+
+On pushes to `main`, [Android Build](.github/workflows/android-build.yml) runs `flutter build apk --release`. It copies the APK to the runner’s temporary directory as `monosa-fc.apk` and uploads that single file with `archive: false`. GitHub uses the source filename for this [unarchived upload](https://github.com/actions/upload-artifact#usage).
+
+Open the successful run in GitHub Actions and select **monosa-fc.apk** under **Artifacts**. The file downloads directly without an outer ZIP. The build fails if the APK is missing. This workflow does not publish a GitHub Release.
 
 ## Verify a specific iOS simulator
 
