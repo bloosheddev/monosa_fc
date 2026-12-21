@@ -18,8 +18,15 @@ class Practice extends StatefulWidget {
 class _PracticeState extends State<Practice> with WidgetsBindingObserver {
   static const channel = MethodChannel('monosa/practice');
   Controller get m => widget.model;
-  String phase = 'idle', message = '';
-  List<Map<String, String>> hosts = [];
+  final link = ValueNotifier((
+    phase: 'idle',
+    message: '',
+    hosts: <Map<String, String>>[],
+  ));
+  String get phase => link.value.phase;
+  String get message => link.value.message;
+  List<Map<String, String>> get hosts => link.value.hosts;
+  BuildContext? popup;
   Timer? tick;
   bool dirty = false;
   int buttons = 0;
@@ -59,11 +66,14 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
         });
       }
     }
-    setState(() {
-      phase = next;
-      message = text;
-      hosts = devices;
-    });
+    link.value = (phase: next, message: text, hosts: devices);
+    final dialog = popup;
+    if (next == 'connected' &&
+        dialog != null &&
+        dialog.mounted &&
+        ModalRoute.of(dialog)?.isCurrent == true) {
+      Navigator.pop(dialog);
+    }
   }
 
   void changed() {
@@ -100,6 +110,7 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
     m.removeListener(changed);
     tick?.cancel();
     channel.setMethodCallHandler(null);
+    link.dispose();
     send('stop');
     super.dispose();
   }
@@ -129,7 +140,7 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
             ],
           ),
           txt(
-            'For a new Mac, tap Pair Mac and allow visibility. On your Mac, open System Settings → Bluetooth, connect to this phone, then refresh here.',
+            'Tap Pair Mac, then select your phone in System Settings → Bluetooth on your Mac. Tap Refresh after pairing.',
             16,
             soft,
           ),
@@ -197,6 +208,104 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> openBluetooth() async {
+    if (popup != null) return;
+    setState(() => buttons = 0);
+    m.reset();
+    await showDialog<void>(
+      context: context,
+      barrierColor: Colors.black87,
+      builder: (dialog) {
+        popup = dialog;
+        return SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Material(
+                type: MaterialType.transparency,
+                child: MediaQuery.withNoTextScaling(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: ValueListenableBuilder(
+                      valueListenable: link,
+                      builder: (_, state, _) => Container(
+                        width: 760,
+                        height: phase == 'ready' ? 468 : 312,
+                        decoration: box(Colors.black, edge),
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          spacing: 18,
+                          children: [
+                            Row(
+                              children: [
+                                heading('sensors', 'Bluetooth gamepad'),
+                                const Spacer(),
+                                action(
+                                  'check',
+                                  'Done',
+                                  () => Navigator.pop(dialog),
+                                  width: 122,
+                                ),
+                              ],
+                            ),
+                            const Divider(height: 1, color: line),
+                            if (phase == 'ready')
+                              hostPicker()
+                            else
+                              Expanded(
+                                child: Center(
+                                  child: Text(
+                                    connected
+                                        ? 'Connected to $message'
+                                        : message.isEmpty
+                                        ? 'Connect your phone to a computer as a wireless gamepad.'
+                                        : message,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      color: connected ? lime : soft,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            if (phase == 'idle')
+                              action(
+                                'sensors',
+                                'Start Bluetooth',
+                                () => send('start'),
+                                width: 210,
+                              )
+                            else
+                              action(
+                                'remove',
+                                connected ? 'Disconnect' : 'Cancel',
+                                () => send('stop'),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    popup = null;
+    if (mounted && !connected && phase != 'idle') await send('stop');
+  }
+
+  // Scale the entire pad, including the listener's local coordinate space.
+  Widget pad(int i, double size) => SizedBox.square(
+    dimension: size,
+    key: ValueKey('practice$i'),
+    child: FittedBox(child: Stick(m, i)),
+  );
+
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: false,
@@ -206,115 +315,102 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
     child: Padding(
       padding: const EdgeInsets.all(28),
       child: Column(
-        spacing: 20,
         children: [
-          Row(
-            children: [
-              txt('Bluetooth gamepad', 34, white, false, true),
-              const Spacer(),
-              action('settings', 'Settings', widget.back, width: 150),
-            ],
-          ),
           Row(
             spacing: 12,
             children: [
-              sym('sensors', 24, connected ? lime : muted),
               Expanded(
-                child: Text(
-                  connected
-                      ? 'Connected to $message'
-                      : message.isEmpty
-                      ? 'Local practice'
-                      : message,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: connected ? lime : soft,
-                    fontSize: 18,
-                  ),
-                ),
-              ),
-              if (phase == 'idle')
-                action(
-                  'sensors',
-                  'Start Bluetooth',
-                  () => send('start'),
-                  width: 196,
-                )
-              else
-                action(
-                  'remove',
-                  connected ? 'Disconnect' : 'Cancel',
-                  () => send('stop'),
-                ),
-            ],
-          ),
-          if (phase == 'ready')
-            hostPicker()
-          else
-            Expanded(
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 14,
-                  children: [
-                    sym('gamepad', 52, connected ? lime : muted),
-                    txt(
-                      connected
-                          ? 'Gamepad connected'
-                          : phase == 'idle'
-                          ? 'Practice with both sticks'
-                          : 'Waiting for Bluetooth',
-                      26,
-                      white,
-                      false,
-                      true,
-                    ),
-                    txt(
-                      connected
-                          ? 'Open RO-DRONE on your Mac and check the stick directions.'
-                          : 'Start Bluetooth to send gamepad input to a paired computer.',
-                      17,
-                      muted,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Stick(m, 0, key: const ValueKey('practice0')),
-              Column(
-                spacing: 16,
-                children: [
-                  txt(m.mode2 ? 'MODE 2' : 'MODE 1', 14, muted, true),
-                  ListenableBuilder(
-                    listenable: m,
-                    builder: (_, _) => SizedBox(
-                      height: 24,
-                      child:
-                          m.show &&
-                              (m.touching.contains(true) ||
-                                  m.axes.any((p) => p != Offset.zero))
-                          ? txt(m.reading, 16, lime, true)
-                          : null,
-                    ),
-                  ),
-                  Row(
+                child: ValueListenableBuilder(
+                  valueListenable: link,
+                  builder: (_, state, _) => Row(
                     spacing: 12,
                     children: [
-                      faceButton(1, 'A'),
-                      faceButton(2, 'B'),
-                      faceButton(4, 'X'),
-                      faceButton(8, 'Y'),
+                      Container(
+                        width: 9,
+                        height: 9,
+                        color: connected ? lime : muted,
+                      ),
+                      Expanded(
+                        child: Text(
+                          connected
+                              ? 'Connected to $message'
+                              : message.isEmpty
+                              ? 'Local practice'
+                              : message,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w500,
+                            fontSize: 18,
+                            color: connected ? lime : soft,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                  action('my_location', 'Center sticks', m.reset),
-                ],
+                ),
               ),
-              Stick(m, 1, key: const ValueKey('practice1')),
+              action('sensors', 'Bluetooth', openBluetooth),
+              action('settings', 'Settings', widget.back, width: 150),
             ],
+          ),
+          const SizedBox(height: 24),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (_, constraints) {
+                final size = ((constraints.maxWidth - 400) / 2).clamp(
+                  0.0,
+                  448.0,
+                );
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    pad(0, size),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 16,
+                        children: [
+                          txt(m.mode2 ? 'MODE 2' : 'MODE 1', 14, muted, true),
+                          ListenableBuilder(
+                            listenable: m,
+                            builder: (_, _) => SizedBox(
+                              height: 24,
+                              child:
+                                  m.show &&
+                                      (m.touching.contains(true) ||
+                                          m.axes.any((p) => p != Offset.zero))
+                                  ? Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                      ),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: txt(m.reading, 16, lime, true),
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            spacing: 12,
+                            children: [
+                              faceButton(1, 'A'),
+                              faceButton(2, 'B'),
+                              faceButton(4, 'X'),
+                              faceButton(8, 'Y'),
+                            ],
+                          ),
+                          action('my_location', 'Center sticks', m.reset),
+                        ],
+                      ),
+                    ),
+                    pad(1, size),
+                  ],
+                );
+              },
+            ),
           ),
         ],
       ),

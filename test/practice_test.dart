@@ -83,10 +83,28 @@ void main() {
     await t.drag(left, const Offset(15, -25));
     await t.pumpAndSettle();
     expect(calls, isEmpty);
+    final bounds = t.getRect(left);
+    const scale = (430 - 18) / 800;
+    final right = t.getRect(find.byKey(const ValueKey('practice1')));
+    expect(bounds.bottom, closeTo(430 - 18 - 28 * scale, .01));
+    expect(right.bottom, closeTo(bounds.bottom, .01));
+    expect(bounds.left, closeTo(52 + 28 * scale, .01));
+    expect(right.right, closeTo(932 - 52 - (104 + 28) * scale, .01));
+    expect(bounds.width, greaterThan(180));
+    expect(bounds.width, closeTo(bounds.height, .01));
+    expect(find.text('Start Bluetooth'), findsNothing);
+    await t.tap(find.text('Bluetooth'));
+    await t.pumpAndSettle();
+    expect(calls, isEmpty);
+    await t.tap(find.text('Done'));
+    await t.pumpAndSettle();
+    expect(t.getRect(left), bounds);
+    await t.tap(find.text('Bluetooth'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Start Bluetooth'));
     expect(calls.last.method, 'start');
     await state('idle', 'Access denied');
-    expect(find.text('Access denied'), findsOneWidget);
+    expect(find.text('Access denied'), findsWidgets);
     await t.tap(find.text('Start Bluetooth'));
     await state('ready', 'Choose computer');
     await t.tap(find.text('Pair Mac'));
@@ -95,6 +113,14 @@ void main() {
     expect(calls.last.arguments, 'host1');
     await state('connected', 'Test Mac');
     expect(find.text('Connected to Test Mac'), findsOneWidget);
+    expect(find.text('Pair Mac'), findsNothing);
+    expect(t.getRect(left), bounds);
+    await t.tap(find.text('Bluetooth'));
+    await t.pumpAndSettle();
+    expect(find.text('Disconnect'), findsOneWidget);
+    await t.tap(find.text('Done'));
+    await t.pumpAndSettle();
+    expect(t.getRect(left), bounds);
     final a = await t.startGesture(t.getCenter(left) + const Offset(20, -26));
     final b = await t.startGesture(
       t.getCenter(find.byKey(const ValueKey('practice1'))) +

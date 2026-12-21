@@ -37,7 +37,7 @@ The Settings shortcut opens [Practice Mode](docs/pages/practice.md) on Android. 
 
 ### Input and feedback
 
-1. Each `Stick` in `lib/widget/stick.dart` tracks its own pointer. A 200 × 200 design-unit pad provides 74 units of travel from the center on each axis. Corner strokes extend over 160 ms and retract over 260 ms.
+1. Each `Stick` in `lib/widget/stick.dart` tracks its own pointer. The base 200 × 200 design-unit pad provides 74 units of travel from the center on each axis. Practice Mode scales the whole touch target without changing response or Bluetooth mapping. Corner strokes extend over 160 ms and retract over 260 ms.
 2. `lib/util/controller.dart` clamps each axis to ±1. It subtracts the selected dead zone, rescales the remaining range, applies sensitivity, clamps the magnitude to 1 and rounds the signed result to ±100. The dead zones are 2%, 5% and 10%. The gains are 0.65, 1.0 and 1.4.
 3. Mode selection determines which vertical axis controls throttle. A normal release preserves that axis by default. Pointer cancellation clears the affected stick. Leaving the active lifecycle or switching tabs clears both.
 4. `lib/widget/button.dart` and Settings request feedback. Stick contact passes `stick: true` to suppress audio. The notice layer replaces the previous message, ignores pointer events and disappears after 1,450 ms or a page change.
@@ -129,7 +129,7 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \\
 | Buttons overlap the Dynamic Island | Check the storyboard controller class, orientation event channel and right inset. Test both orientations with equal left and right insets. |
 | No alert after hot reload | Enable Audio alerts and use a button. Check native channel registration in the installed build and device audio settings. Stick movement is intentionally silent. |
 | Offline Gradle build cannot resolve a Flutter artifact | Allow the wrapper to fetch missing dependencies for the target architecture. Inspect the first dependency error before changing SDK settings. |
-| Typography differs from the design | Check the weight registrations and bundled assets, then regenerate the seven previews using the README command. |
+| Typography differs from the design | Check the weight registrations and bundled assets, then regenerate the eight previews using the README command. |
 
 ## Test coverage and boundaries
 
@@ -138,7 +138,7 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \\
 - `test/feedback_test.dart` checks the audio samples, silent stick contact and notice timing.
 - `test/disconnected_test.dart` checks default values, disabled controls, input reset and reconnection.
 - `test/practice_test.dart` exercises report encoding and the practice screen with a mock Bluetooth channel.
-- `test/preview_test.dart` renders the five tabs, Practice Mode and demo Flight with bundled fonts. The optional PNGs support visual review. The test does not compare them against Figma automatically.
+- `test/preview_test.dart` renders the five tabs, Practice Mode, its Bluetooth popup and demo Flight with bundled fonts. The optional PNGs support visual review. The test does not compare them against Figma automatically.
 
 Widget tests mock native events and audio. Physical rotation, audio playback, haptics and device-specific behavior still need device checks when appropriate.
 

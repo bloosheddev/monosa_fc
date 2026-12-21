@@ -37,9 +37,12 @@ void main() {
       'Console',
       'Settings',
       'Practice Mode',
+      'Bluetooth',
       'Demo',
     ]) {
       if (label == 'Demo') {
+        await t.tap(find.text('Done'));
+        await t.pumpAndSettle();
         await t.pumpWidget(
           RepaintBoundary(key: key, child: const Monosa(connected: true)),
         );
