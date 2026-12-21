@@ -10,7 +10,9 @@
 | 2 | X, yaw | Left horizontal | Left horizontal |
 | 3 | Y, throttle | Left vertical | Right vertical |
 | 4 | Z, roll | Right horizontal | Right horizontal |
-| 5 | Rz, pitch | Right vertical | Left vertical |
+| 5 | Rx, pitch | Right vertical | Left vertical |
+
+The four HID usages run consecutively from `0x30` through `0x33`. [Chromium on macOS](https://github.com/chromium/chromium/blob/main/device/gamepad/gamepad_device_mac.mm) subtracts `0x30` for raw axis indices. Pitch uses Rx so it appears at index 3. The old Rz usage placed it at index 5.
 
 Mode 1 exchanges the physical vertical inputs while preserving gamepad channel assignments. The receiving game controls its own interpretation of axes and buttons. The transmitted center is zero on all axes.
 

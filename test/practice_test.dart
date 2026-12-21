@@ -27,6 +27,21 @@ void main() {
     expect(gamepadReport(m, 0)[5], 0);
   });
 
+  test('Vertical pitch changes only the fourth axis in both layouts', () {
+    final m = Controller();
+    addTearDown(m.dispose);
+    for (final mode2 in [true, false]) {
+      m.mode2 = mode2;
+      final pitch = mode2 ? 1 : 0;
+      for (final y in [-1.0, 1.0]) {
+        m.move(pitch, Offset(0, y));
+        expect(gamepadReport(m, 0), [0, 0, 0, 0, 0, y < 0 ? 129 : 127]);
+        m.release(pitch);
+        expect(gamepadReport(m, 0), Uint8List(6));
+      }
+    }
+  });
+
   const channel = MethodChannel('monosa/practice');
   testWidgets('Practice is opt-in, selects a paired Mac and stops on exit', (
     t,

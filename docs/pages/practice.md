@@ -12,6 +12,12 @@ Open **Settings → Practice Mode** on Android. Both sticks work locally without
 4. Wait for **Connected to** followed by the computer name. Keep Monosa in the foreground. Open RO-DRONE on the Mac and check each stick separately before trying both together.
 5. Tap **Disconnect** to return to local practice. Leaving the page also stops the gamepad. The pairing stays saved in Android.
 
+## Check pitch on a Mac
+
+Install an Android build containing the updated HID descriptor. Reconnect and press a face button with the tester tab active. Move only the stick labeled PITCH vertically. Right Stick Y (axis 3) should change in both directions while axis 2 stays centered. Use the right stick in Mode 2 and the left in Mode 1.
+
+If macOS still uses the older layout, disconnect, forget the pairing on both devices, and pair again from **Practice Mode → Start Bluetooth → Pair Mac**. Reload the tester after reconnecting.
+
 ## Troubleshooting
 
 - An empty list means Android returned no bonded devices. Pair from the Mac while the phone is visible. Refresh after completing pairing.

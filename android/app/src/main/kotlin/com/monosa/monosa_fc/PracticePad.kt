@@ -31,11 +31,13 @@ class PracticePad(private val activity: Activity, private val channel: MethodCha
     private var report = ByteArray(6)
     private val timeout = Runnable { stop("Bluetooth timed out. Check pairing and try again.") }
 
-    // Game Pad, report 1: 16 buttons followed by signed X, Y, Z and Rz.
+    // Game Pad, report 1: 16 buttons followed by signed X, Y, Z and Rx.
+    // Chrome on macOS indexes raw axes by usage minus 0x30. Rx keeps pitch
+    // on right-stick Y (axis 3). Rz would leave a gap and put it on axis 5.
     private val descriptor = intArrayOf(
         0x05,1, 0x09,5, 0xA1,1, 0x85,1,
         0x05,9, 0x19,1, 0x29,16, 0x15,0, 0x25,1, 0x75,1, 0x95,16, 0x81,2,
-        0x05,1, 0x09,0x30, 0x09,0x31, 0x09,0x32, 0x09,0x35,
+        0x05,1, 0x09,0x30, 0x09,0x31, 0x09,0x32, 0x09,0x33,
         0x15,0x81, 0x25,0x7F, 0x75,8, 0x95,4, 0x81,2, 0xC0
     ).map { it.toByte() }.toByteArray()
 
