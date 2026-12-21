@@ -95,7 +95,9 @@ The iOS command requires macOS and Xcode. Typical outputs are `build/app/outputs
 
 ### Android build downloads
 
-On pushes to `main`, [Android Build](.github/workflows/android-build.yml) runs `flutter build apk --release`. It copies the APK to the runner’s temporary directory as `monosa-fc.apk` and uploads that single file with `archive: false`. GitHub uses the source filename for this [unarchived upload](https://github.com/actions/upload-artifact#usage).
+On pushes to `main`, [Android Build](.github/workflows/android-build.yml) installs Flutter 3.38.5 and runs `flutter build apk --release`. The workflow pins `FLUTTER_VERSION` to match the local SDK used with Gradle 8.14 and JDK 17. Review Gradle and Android plugin compatibility before updating the pin.
+
+The workflow copies the APK to the runner’s temporary directory as `monosa-fc.apk` and uploads that single file with `archive: false`. GitHub uses the source filename for this [unarchived upload](https://github.com/actions/upload-artifact#usage).
 
 Open the successful run in GitHub Actions and select **monosa-fc.apk** under **Artifacts**. The file downloads directly without an outer ZIP. The build fails if the APK is missing. This workflow does not publish a GitHub Release.
 
