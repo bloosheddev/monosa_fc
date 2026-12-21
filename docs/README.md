@@ -2,13 +2,15 @@
 
 [Project overview](../README.md) · [Contributor instructions](../AGENTS.md) · [Infrastructure](../INFRASTRUCTURE.md)
 
-Guides follow the folder structure in `lib/`. Each guide links to its source and includes a manual check. Flight opens disconnected. Use the [demo launch command](../README.md) for checks involving active sticks, camera controls, the HUD, flight actions or sample instrument values.
+Guides follow the folder structure in `lib/`. Each guide links to its source and includes a manual check. Flight opens disconnected. Android Practice Mode can send Bluetooth gamepad input independently. Use the [demo launch command](../README.md) for checks involving active sticks, camera controls, the HUD, flight actions or sample instrument values.
 
 ## Dashboard
 
 - `main.dart` · [Landscape and full screen](layout.md) · [Right navigation rail](navigation.md)
 
 ## Screens · `pages/`
+
+- `practice.dart` · [Practice Mode and Bluetooth pairing](pages/practice.md)
 
 - `console.dart` · [MAVLink console](pages/console.md) · [Quick commands and responses](pages/commands.md) · [Console log, history and clipboard](pages/log.md)
 - `flight.dart` · [Flight](pages/flight.md) · [Drone not found](pages/disconnected.md) · [Return, Hold and Land](pages/actions.md) · [Photo and recording controls](pages/camera.md) · [Horizon and heading](pages/hud.md) · [Bottom instrument strip](pages/instruments.md) · [Map](pages/map.md) · [Stick value display](pages/readout.md) · [Route and markers](pages/route.md)
@@ -25,6 +27,7 @@ Guides follow the folder structure in `lib/`. Each guide links to its source and
 ## Controller and feedback · `util/`
 
 - `alert_tone.dart` · [Audio alerts](util/audio.md)
+- `gamepad.dart` · [Bluetooth gamepad reports](util/gamepad.md)
 - `controller.dart` · [Controller state and lifecycle](util/controller.md) · [Haptic feedback](util/haptics.md) · [Stick layout and axis mapping](util/mapping.md) · [Release, hold and cancellation](util/release.md) · [Sensitivity and center dead zone](util/response.md)
 
 ## Visual style · `config/`

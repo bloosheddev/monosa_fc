@@ -36,6 +36,7 @@ void main() {
       'Telemetry',
       'Console',
       'Settings',
+      'Practice Mode',
       'Demo',
     ]) {
       if (label == 'Demo') {

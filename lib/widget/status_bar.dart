@@ -4,7 +4,13 @@ import '../config/style.dart';
 class VehicleStatus extends StatelessWidget {
   final double left;
   final bool connected;
-  const VehicleStatus({super.key, required this.left, required this.connected});
+  final bool practice;
+  const VehicleStatus({
+    super.key,
+    required this.left,
+    required this.connected,
+    this.practice = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +48,9 @@ class VehicleStatus extends StatelessWidget {
                   const SizedBox(width: 26),
                   divider,
                   const SizedBox(width: 24),
-                  if (connected) ...[
+                  if (practice)
+                    pair('gamepad', 'Practice Mode')
+                  else if (connected) ...[
                     indicator('In flight'),
                     const SizedBox(width: 48),
                     pair('my_location', 'Loiter'),

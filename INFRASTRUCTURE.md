@@ -26,6 +26,15 @@ The diagram shows responsibilities. The Dashboard owns one `Controller` and pass
 
 `Monosa.connected` defaults to false. The only current source of a true value at startup is the explicit `MONOSA_DEMO` build flag. This selects simulated data and does not detect hardware. The dashboard passes the state to the header and both Flight views. A state change resets input and replaces the keyed camera view, disposing its recording timer. Disconnected Flight creates no camera timer. See [Disconnected Flight](docs/pages/disconnected.md).
 
+### Android Practice Mode
+
+The Settings shortcut opens [Practice Mode](docs/pages/practice.md) on Android. It uses `monosa/practice` through [MainActivity](android/app/src/main/kotlin/com/monosa/monosa_fc/MainActivity.kt) and [PracticePad](android/app/src/main/kotlin/com/monosa/monosa_fc/PracticePad.kt). This native change requires a fresh Android build. iOS has no practice channel.
+
+- Local input needs no permission. On Android 12 and later, starting Bluetooth requests CONNECT and ADVERTISE at runtime. Older versions use legacy Bluetooth permissions. Wireless output requires Android 9 or newer and the [Android Bluetooth HID device profile](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice).
+- `start` registers the gamepad. `pair` requests 120 seconds of system discoverability. `refresh` lists bonded devices. `connect` selects one host by address. Native `state` callbacks carry the phase, message and paired devices. Only the selected host receives stick input after a confirmed connection.
+- `report` carries [six gamepad bytes](docs/util/gamepad.md). `stop` drops the session, unregisters HID and closes the profile proxy. Activity stop or leaving the page ends the session. Registration and connection timeouts return to local mode.
+- This channel is independent of the drone connection. The app runs no network receiver and needs no Mac companion service. Testing actual input requires a physical Android device and a compatible host.
+
 ### Input and feedback
 
 1. Each `Stick` in `lib/widget/stick.dart` tracks its own pointer. A 200 × 200 design-unit pad provides 74 units of travel from the center on each axis. Corner strokes extend over 160 ms and retract over 260 ms.
@@ -118,7 +127,7 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \\
 | Buttons overlap the Dynamic Island | Check the storyboard controller class, orientation event channel and right inset. Test both orientations with equal left and right insets. |
 | No alert after hot reload | Enable Audio alerts and use a button. Check native channel registration in the installed build and device audio settings. Stick movement is intentionally silent. |
 | Offline Gradle build cannot resolve a Flutter artifact | Allow the wrapper to fetch missing dependencies for the target architecture. Inspect the first dependency error before changing SDK settings. |
-| Typography differs from the design | Check the weight registrations and bundled assets, then regenerate the six previews using the README command. |
+| Typography differs from the design | Check the weight registrations and bundled assets, then regenerate the seven previews using the README command. |
 
 ## Test coverage and boundaries
 
@@ -126,7 +135,8 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \\
 - `test/fullscreen_test.dart` checks landscape sizes and simulated cutout changes.
 - `test/feedback_test.dart` checks the audio samples, silent stick contact and notice timing.
 - `test/disconnected_test.dart` checks default values, disabled controls, input reset and reconnection.
-- `test/preview_test.dart` renders the five tabs and demo Flight with bundled fonts. The optional PNGs support visual review. The test does not compare them against Figma automatically.
+- `test/practice_test.dart` exercises report encoding and the practice screen with a mock Bluetooth channel.
+- `test/preview_test.dart` renders the five tabs, Practice Mode and demo Flight with bundled fonts. The optional PNGs support visual review. The test does not compare them against Figma automatically.
 
 Widget tests mock native events and audio. Physical rotation, audio playback, haptics and device-specific behavior still need device checks when appropriate.
 

@@ -11,11 +11,43 @@ import android.view.WindowManager.LayoutParams
 import io.flutter.embedding.android.FlutterActivity
 
 class MainActivity : FlutterActivity() {
+    private var pad: PracticePad? = null
+    private var practiceChannel: MethodChannel? = null
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (Build.VERSION.SDK_INT >= 28 && requestCode == 7401) pad?.permissionResult()
+    }
+
+    override fun onPause() {
+        if (Build.VERSION.SDK_INT >= 28) pad?.pause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (Build.VERSION.SDK_INT >= 28) pad?.resume()
+    }
+
+    override fun onStop() {
+        if (Build.VERSION.SDK_INT >= 28) pad?.stop()
+        super.onStop()
+    }
+
     private var alert: AudioTrack? = null
     private var channel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val practice = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "monosa/practice")
+        practiceChannel = practice
+        if (Build.VERSION.SDK_INT >= 28) {
+            pad = PracticePad(this, practice).also { practice.setMethodCallHandler(it) }
+        } else {
+            practice.setMethodCallHandler { _, result ->
+                result.error("unsupported", "Bluetooth gamepad requires Android 9 or newer.", null)
+            }
+        }
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "monosa/alert")
         channel?.setMethodCallHandler { call, result ->
             val wave = call.arguments as? ByteArray
@@ -52,6 +84,10 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        practiceChannel?.setMethodCallHandler(null)
+        practiceChannel = null
+        if (Build.VERSION.SDK_INT >= 28) pad?.stop()
+        pad = null
         channel?.setMethodCallHandler(null)
         channel = null
         alert?.release()

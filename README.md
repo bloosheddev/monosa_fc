@@ -28,6 +28,10 @@ flutter run -d "<device-id>"
 
 If a debug session is already active, use hot reload for Dart UI edits. Native changes need a new build. See [Infrastructure](INFRASTRUCTURE.md) for build-only checks and troubleshooting.
 
+## Practice on Android
+
+Open **Settings → Practice Mode** to use the sticks locally or connect to a Mac as a Bluetooth gamepad. No demo flag or drone is needed. Android 9 or later and Bluetooth HID device support are required for wireless output. The Mac and game must accept a generic gamepad. See [pairing and troubleshooting](docs/pages/practice.md).
+
 ## Try the controller in demo mode
 
 To explore the simulated connected view, use the following command on a new run. Omit the flag for the normal disconnected startup.
@@ -81,7 +85,7 @@ flutter analyze
 flutter test
 ```
 
-To render the five default screens and the connected demo as PNGs on macOS or Linux, run the preview test with an output directory.
+To render the five default screens, Android Practice Mode and the connected demo as PNGs on macOS or Linux, run the preview test with an output directory.
 
 ```sh
 mkdir -p build/previews

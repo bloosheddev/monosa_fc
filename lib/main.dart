@@ -11,6 +11,7 @@ import 'widget/status_bar.dart';
 import 'pages/flight.dart';
 import 'pages/telemetry.dart';
 import 'pages/settings.dart';
+import 'pages/practice.dart';
 import 'pages/console.dart';
 
 Future<void> main() async {
@@ -50,6 +51,12 @@ class Dashboard extends StatefulWidget {
 class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
   final m = Controller();
   int index = 0;
+  void selectPage(int next) {
+    FocusScope.of(context).unfocus();
+    m.reset();
+    setState(() => index = next);
+  }
+
   StreamSubscription<dynamic>? sideUpdates;
   bool cameraOnLeft = false;
   @override
@@ -151,7 +158,8 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
                               children: [
                                 VehicleStatus(
                                   left: left,
-                                  connected: widget.connected,
+                                  connected: widget.connected && index != 5,
+                                  practice: index == 5,
                                 ),
                                 Expanded(
                                   child: IndexedStack(
@@ -181,7 +189,23 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
                                           ),
                                         ),
                                       ),
-                                      insetPage(Settings(m)),
+                                      insetPage(
+                                        Settings(
+                                          m,
+                                          openPractice:
+                                              defaultTargetPlatform ==
+                                                  TargetPlatform.android
+                                              ? () => selectPage(5)
+                                              : null,
+                                        ),
+                                      ),
+                                      if (index == 5)
+                                        insetPage(
+                                          Practice(
+                                            m,
+                                            back: () => selectPage(4),
+                                          ),
+                                        ),
                                     ],
                                   ),
                                 ),
@@ -227,11 +251,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
                                         ),
                                       ],
                                     ),
-                                    () {
-                                      FocusScope.of(context).unfocus();
-                                      m.reset();
-                                      setState(() => index = i);
-                                    },
+                                    () => selectPage(i),
                                     selected: index == i,
                                     width: 80,
                                     height: 80,

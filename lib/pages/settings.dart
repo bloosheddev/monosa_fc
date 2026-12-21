@@ -6,7 +6,8 @@ import '../widget/stick.dart';
 
 class Settings extends StatelessWidget {
   final Controller m;
-  const Settings(this.m, {super.key});
+  final VoidCallback? openPractice;
+  const Settings(this.m, {super.key, this.openPractice});
   Widget card(String icon, String name, List<Widget> children) => Container(
     padding: const EdgeInsets.all(24),
     decoration: box(),
@@ -80,7 +81,20 @@ class Settings extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 28,
         children: [
-          txt('Controller settings', 34, white, false, true),
+          Row(
+            children: [
+              txt('Controller settings', 34, white, false, true),
+              const Spacer(),
+              if (openPractice != null)
+                KeyBox(
+                  m,
+                  actionLabel('gamepad', 'Practice Mode'),
+                  openPractice!,
+                  width: 208,
+                  height: 44,
+                ),
+            ],
+          ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 16,

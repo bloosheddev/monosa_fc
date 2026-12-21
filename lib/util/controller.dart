@@ -40,14 +40,17 @@ class Controller extends ChangeNotifier {
     notifyListeners();
   }
 
-  String value(double v) {
+  double response(double v) {
     final dead = [.02, .05, .1][zone];
-    final n =
-        (100 *
-                v.sign *
-                ((v.abs() - dead) / (1 - dead) * [.65, 1, 1.4][sensitivity])
-                    .clamp(0, 1))
-            .round();
+    return v.sign *
+        ((v.abs() - dead) / (1 - dead) * [.65, 1, 1.4][sensitivity]).clamp(
+          0,
+          1,
+        );
+  }
+
+  String value(double v) {
+    final n = (100 * response(v)).round();
     return n > 0 ? '+$n' : '$n';
   }
 
