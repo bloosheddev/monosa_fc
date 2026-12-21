@@ -1,0 +1,4 @@
+#include "Generated.xcconfig"
+
+// Build the debug simulator engine for Apple silicon.
+ARCHS[sdk=iphonesimulator*] = arm64

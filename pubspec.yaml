@@ -1,0 +1,30 @@
+name: monosa_fc
+description: Monosa FC mobile controller simulator
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ^3.10.0
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.2.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
+    - assets/symbols/
+  fonts:
+    - family: Space
+      fonts:
+        - asset: assets/space-500.ttf
+          weight: 500
+        - asset: assets/space-700.ttf
+          weight: 700
+    - family: Plex
+      fonts:
+        - asset: assets/plex.ttf
+          weight: 500
