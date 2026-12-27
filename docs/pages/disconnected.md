@@ -8,4 +8,4 @@ The [instrument strip](instruments.md) displays `N/A m` for altitude and distanc
 
 ## Manual check
 
-Launch without the demo flag. Drag both sticks and verify neither responds. Visit Settings and return to Flight. Verify the disconnected notice and six unavailable readings remain. Use the [demo command](../../README.md) on a separate run to check the simulated connected layout. No live drone discovery runs in either mode.
+Tap **Open Flight offline** on the [dashboard](drone_dashboard.md). Drag both sticks and verify neither responds. Visit Settings and return to Flight. Verify the disconnected notice and six unavailable readings remain. Return with Back to see [live vehicles](../util/mavlink.md).

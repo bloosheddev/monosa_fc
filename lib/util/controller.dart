@@ -2,15 +2,32 @@ import 'alert_tone.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+enum FeedbackCue { selection, contact, openVehicle, linkLost }
+
 class Controller extends ChangeNotifier {
   bool mode2 = true, hold = false, show = true, haptic = true, audio = false;
   int sensitivity = 1, zone = 1;
   final axes = [Offset.zero, Offset.zero];
   final touching = [false, false];
   int get throttle => mode2 ? 0 : 1;
-  void feedback({bool stick = false}) {
-    if (haptic) HapticFeedback.selectionClick();
-    if (!stick && audio) AlertTone.play();
+
+  void feedback([FeedbackCue cue = FeedbackCue.selection]) {
+    if (haptic) {
+      switch (cue) {
+        case FeedbackCue.selection:
+          HapticFeedback.selectionClick();
+        case FeedbackCue.contact:
+          HapticFeedback.lightImpact();
+        case FeedbackCue.openVehicle:
+          HapticFeedback.mediumImpact();
+        case FeedbackCue.linkLost:
+          HapticFeedback.heavyImpact();
+      }
+    }
+    if (audio &&
+        (cue == FeedbackCue.selection || cue == FeedbackCue.openVehicle)) {
+      AlertTone.play();
+    }
   }
 
   void update(VoidCallback fn) {

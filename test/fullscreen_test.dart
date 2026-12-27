@@ -27,7 +27,7 @@ void main() {
             },
           ),
         );
-        await t.pumpWidget(const Monosa());
+        await t.pumpWidget(const Monosa(startInFlight: true));
         await t.pumpAndSettle();
         for (final left in [true, false, true]) {
           sink.success(left);
@@ -61,7 +61,7 @@ void main() {
           right: right,
           bottom: 18,
         );
-        await t.pumpWidget(const Monosa());
+        await t.pumpWidget(const Monosa(startInFlight: true));
         await t.pumpAndSettle();
         for (final page in [
           'Flight',

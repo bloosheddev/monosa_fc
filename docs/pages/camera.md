@@ -4,7 +4,7 @@
 
 The photo button shows a [notice](../widget/notices.md). Neither button writes media. Camera controls are hidden while disconnected.
 
-Demo Flight starts at REC 03:27. A one-second timer increments while recording. Stop freezes the count and changes the indicator. Starting again resets it to zero. The timer survives tab changes and is canceled on disposal. Map creates no timer.
+The Flight test fixture starts at REC 03:27. A one-second timer increments while recording. Stop freezes the count and changes the indicator. Starting again resets it to zero. The timer survives tab changes and is canceled on disposal. Map creates no timer.
 
 ## Manual check
 

@@ -3,18 +3,21 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../config/style.dart';
 import '../util/controller.dart';
+import '../util/mavlink.dart';
 import '../widget/stick.dart';
 import '../widget/button.dart';
 
 class Flight extends StatefulWidget {
   final Controller m;
   final bool map, connected;
+  final Vehicle? vehicle;
   final double left, bottom;
   const Flight(
     this.m, {
     super.key,
     this.map = false,
     required this.connected,
+    this.vehicle,
     this.left = 0,
     this.bottom = 0,
   });
@@ -23,13 +26,14 @@ class Flight extends StatefulWidget {
 }
 
 class _FlightState extends State<Flight> {
+  bool get simulated => widget.connected && widget.vehicle == null;
   Timer? timer;
   bool recording = true;
   int seconds = 207;
   @override
   void initState() {
     super.initState();
-    if (!widget.map && widget.connected) {
+    if (!widget.map && simulated) {
       timer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (recording) setState(() => seconds++);
       });
@@ -45,13 +49,21 @@ class _FlightState extends State<Flight> {
   @override
   Widget build(BuildContext context) {
     final m = widget.m;
-    const readings = [
-      ('height', 'ALTITUDE', '84.2', 'm'),
-      ('distance', 'DISTANCE', '326', 'm'),
-      ('speed', 'GND SPEED', '8.6', 'm/s'),
-      ('swap_vert', 'VERT SPEED', '+0.4', 'm/s'),
-      ('air', 'WIND', '3.2', 'm/s'),
-      ('timer', 'FLIGHT TIME', '12:48', ''),
+    final vehicle = widget.vehicle;
+    String reading(String sample, [double? value]) =>
+        simulated ? sample : value?.toStringAsFixed(1) ?? 'N/A';
+    final readings = [
+      ('height', 'ALTITUDE', reading('84.2', vehicle?.altitude), 'm'),
+      ('distance', 'DISTANCE', reading('326'), 'm'),
+      ('speed', 'GND SPEED', reading('8.6', vehicle?.groundSpeed), 'm/s'),
+      (
+        'swap_vert',
+        'VERT SPEED',
+        reading('+0.4', vehicle?.verticalSpeed),
+        'm/s',
+      ),
+      ('air', 'WIND', reading('3.2'), 'm/s'),
+      ('timer', 'FLIGHT TIME', reading('12:48'), ''),
     ];
     const actions = [
       ('home', 'Return'),
@@ -65,14 +77,48 @@ class _FlightState extends State<Flight> {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              if (widget.map || widget.connected)
+              if (vehicle == null && (widget.map || simulated))
                 Positioned.fill(
                   child: Image.asset(
                     widget.map ? 'assets/terrain.png' : 'assets/flight.png',
                     fit: BoxFit.cover,
                   ),
                 ),
-              if (widget.map) ...[
+              if (vehicle != null)
+                Positioned.fill(
+                  left: widget.left,
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 12,
+                        children: [
+                          sym(widget.map ? 'map' : 'drone_2', 56, muted),
+                          txt(
+                            widget.map ? 'Map unavailable' : vehicle.name,
+                            34,
+                            white,
+                            false,
+                            true,
+                          ),
+                          if (!widget.map)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              spacing: 24,
+                              children: [
+                                indicator('MAVLink ${vehicle.version}'),
+                                txt(vehicle.transport),
+                                txt(vehicle.armed ? 'Armed' : 'Disarmed'),
+                              ],
+                            ),
+                          txt('Read-only', 17, muted),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              else if (widget.map) ...[
                 Positioned.fill(child: CustomPaint(painter: _Route())),
                 Positioned.fill(
                   child: Center(
@@ -94,7 +140,7 @@ class _FlightState extends State<Flight> {
                     child: pair('my_location', '63.9862° N    19.0614° W'),
                   ),
                 ),
-              ] else if (!widget.connected)
+              ] else if (!simulated)
                 Positioned.fill(
                   left: widget.left,
                   child: Align(
@@ -280,16 +326,16 @@ class _FlightState extends State<Flight> {
                     left: i == 0 ? widget.left + 28 : null,
                     right: i == 1 ? 28 : null,
                     child: Opacity(
-                      opacity: widget.connected ? 1 : .36,
+                      opacity: simulated ? 1 : .36,
                       child: Stick(
                         m,
                         i,
                         key: ValueKey('stick$i'),
-                        preview: !widget.connected,
+                        preview: !simulated,
                       ),
                     ),
                   ),
-              if (widget.connected)
+              if (simulated)
                 Positioned(
                   bottom: 28,
                   child: Row(
@@ -345,12 +391,7 @@ class _FlightState extends State<Flight> {
                             crossAxisAlignment: CrossAxisAlignment.baseline,
                             textBaseline: TextBaseline.alphabetic,
                             children: [
-                              txt(
-                                widget.connected ? r.$3 : 'N/A',
-                                32,
-                                white,
-                                true,
-                              ),
+                              txt(r.$3, 32, white, true),
                               txt(r.$4, 14, muted, true),
                             ],
                           ),

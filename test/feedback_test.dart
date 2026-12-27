@@ -6,7 +6,93 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:monosa_fc/main.dart';
 import 'package:monosa_fc/util/alert_tone.dart';
 
+import 'mavlink_fixtures.dart';
+
+List<String> captureHaptics(WidgetTester t) {
+  final pulses = <String>[];
+  t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    (call) async {
+      if (call.method == 'HapticFeedback.vibrate') {
+        pulses.add(call.arguments as String);
+      }
+      return null;
+    },
+  );
+  return pulses;
+}
+
 void main() {
+  testWidgets('Stick contact pulses once per pointer and respects Settings', (
+    t,
+  ) async {
+    final pulses = captureHaptics(t);
+    await t.pumpWidget(const Monosa(connected: true));
+    await t.pumpAndSettle();
+    final left = await t.startGesture(
+      t.getCenter(find.byKey(const ValueKey('stick0'))),
+    );
+    final right = await t.startGesture(
+      t.getCenter(find.byKey(const ValueKey('stick1'))),
+    );
+    await left.moveBy(const Offset(10, -12));
+    await right.moveBy(const Offset(-20, 15));
+    await left.cancel();
+    await right.up();
+    await t.pumpAndSettle();
+    expect(pulses, List.filled(2, 'HapticFeedbackType.lightImpact'));
+    pulses.clear();
+    Future<void> tap(String name) async {
+      await t.tap(find.text(name));
+      await t.pumpAndSettle();
+    }
+
+    await tap('Settings');
+    await tap('Haptic feedback');
+    await tap('Flight');
+    await t.tap(find.byKey(const ValueKey('stick0')));
+    await tap('Settings');
+    expect(pulses, ['HapticFeedbackType.selectionClick']);
+    await tap('Haptic feedback');
+    expect(pulses, List.filled(2, 'HapticFeedbackType.selectionClick'));
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Only opening and losing the active drone produce link haptics', (
+    t,
+  ) async {
+    final pulses = captureHaptics(t);
+    final receiver = TestReceiver();
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pumpWidget(Monosa(receiver: receiver));
+    Future<void> open() async {
+      receiver.ingest(heartbeat, '192.0.2.1');
+      await t.pumpAndSettle();
+      await t.tap(find.text('MAVLink 42'));
+      await t.pumpAndSettle();
+    }
+
+    await open();
+    receiver.ingest(heartbeat, '192.0.2.1');
+    receiver.ingest(position, '192.0.2.1');
+    await t.pumpAndSettle();
+    expect(pulses, ['HapticFeedbackType.mediumImpact']);
+    await t.pump(const Duration(seconds: 6));
+    await t.pumpAndSettle();
+    expect(pulses, [
+      'HapticFeedbackType.mediumImpact',
+      'HapticFeedbackType.heavyImpact',
+    ]);
+    pulses.clear();
+    await open();
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await t.pump();
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pumpAndSettle();
+    expect(pulses, ['HapticFeedbackType.mediumImpact']);
+    await t.pumpWidget(const SizedBox());
+    receiver.dispose();
+  });
   testWidgets('HTML tone on enable and buttons, silent sticks and disable', (
     t,
   ) async {

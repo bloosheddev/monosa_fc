@@ -7,6 +7,7 @@ class KeyBox extends StatefulWidget {
   final Widget child;
   final VoidCallback tap;
   final bool selected;
+  final FeedbackCue cue;
   final Color fill;
   final double? width;
   final double height;
@@ -19,6 +20,7 @@ class KeyBox extends StatefulWidget {
     this.height = 48,
     this.fill = panel,
     this.selected = false,
+    this.cue = FeedbackCue.selection,
   });
   @override
   State<KeyBox> createState() => _KeyBoxState();
@@ -38,7 +40,7 @@ class _KeyBoxState extends State<KeyBox> {
         onTapCancel: () => setState(() => down = false),
         onTapUp: (_) => setState(() => down = false),
         onTap: () {
-          widget.model.feedback();
+          widget.model.feedback(widget.cue);
           widget.tap();
         },
         child: AnimatedContainer(

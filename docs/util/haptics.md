@@ -2,10 +2,17 @@
 
 [All guides](../README.md) · [Source](../../lib/util/controller.dart)
 
-Haptics start enabled. `Controller.feedback` requests `HapticFeedback.selectionClick()` independently of [audio alerts](audio.md). A stick requests feedback on pointer down, then movement updates only its position.
+**Settings → Haptic feedback** starts on each session. The switch applies immediately. Turning it off suppresses feedback for that tap, and turning it back on requests a selection click. [Audio alerts](audio.md) remain independent.
 
-Settings switches apply the new value first. Turning haptics off suppresses the selection click for that tap. Physical response depends on the device.
+| Event | Flutter request |
+| --- | --- |
+| Ordinary button, navigation or settings change | Selection click |
+| Initial contact on an enabled stick or Practice face button | Light impact |
+| Tap a vehicle row | Medium impact |
+| Selected vehicle disappears while the app is resumed | Heavy impact |
+
+The dashboard requests one impact when the active link disappears. A manual Back action uses normal button feedback. Backgrounding, unselected vehicle expiry, repeated packets and stale measurements do not request a loss impact. Stick movement, release and cancellation produce no extra pulses. Stick and Practice face contacts and link loss never play an audio alert.
 
 ## Manual check
 
-On supported hardware, disable audio and touch a stick. Compare initial contact with continuous dragging, then repeat with haptics disabled.
+On supported hardware, turn audio off and compare navigation with a vehicle tap. Stop the active heartbeat stream for five seconds and check for one stronger impact when the dashboard returns. Repeat with haptics disabled. In Android Practice Mode, touch both sticks and drag continuously. Each initial contact should request one pulse. Device capabilities and system settings determine the physical response.

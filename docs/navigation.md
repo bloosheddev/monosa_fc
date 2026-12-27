@@ -1,13 +1,11 @@
-# Right navigation rail
+# Dashboard and navigation
 
 [All guides](README.md) · [Source](../lib/main.dart)
 
-The rail centers five tabs above the signal icon and `v0.1` version label. The top area is empty. Its five [buttons](widget/buttons.md) select Flight, Map, Telemetry, Console and Settings in that order. Keep `names`, `icons` and the `IndexedStack` children in sync.
+The [dashboard](pages/drone_dashboard.md) opens first. Tap a vehicle to open Flight by sender address and system ID. The top-left **Back** button and system Back clear the selected ID and return to the list from any of the five tabs. The receiver keeps listening. If the selected heartbeat expires the app returns to the dashboard. System Back on the dashboard follows platform behavior.
 
-Each tap dismisses focus and resets both sticks, even when reselecting the same page. The stack keeps screen state such as [console history](pages/log.md) mounted. A change of page clears the active [notice](widget/notices.md).
+Navigation resets both sticks, dismisses focus and clears notices. The inner stack preserves offline tab state while navigating offline. The live session replaces the offline console with an unavailable message. Practice Mode returns to Settings on Back and stops gamepad output when disposed.
 
-Android [Practice Mode](pages/practice.md) opens from Settings. Selecting any rail tab exits practice and ends Bluetooth output.
+## Manual checks
 
-## Manual check
-
-Enter a console command, select another tab and return. Verify the log remains and the active tab has a white border.
+Open Flight offline and verify Back precedes the logo on both landscape orientations. Tap a live device, visit Telemetry, then press Back. Check that returning to the same row takes one tap. Stop the heartbeat and verify that the dashboard returns after five seconds.

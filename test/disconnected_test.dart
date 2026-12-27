@@ -7,7 +7,7 @@ void main() {
   testWidgets('Flight defaults to unavailable readings and inactive sticks', (
     t,
   ) async {
-    await t.pumpWidget(const Monosa());
+    await t.pumpWidget(const Monosa(startInFlight: true));
     await t.pumpAndSettle();
     for (final label in [
       'Disconnected',
@@ -68,7 +68,7 @@ void main() {
     controller.move(0, const Offset(.5, -.5));
     controller.release(0);
     expect(controller.axes.first.dy, -.5);
-    await t.pumpWidget(const Monosa());
+    await t.pumpWidget(const Monosa(startInFlight: true));
     await t.pumpAndSettle();
     expect(controller.axes.first, Offset.zero);
     expect(find.text('Drone not found'), findsOneWidget);

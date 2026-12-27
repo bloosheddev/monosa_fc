@@ -188,7 +188,7 @@ class _PracticeState extends State<Practice> with WidgetsBindingObserver {
 
   Widget faceButton(int bit, String label) {
     void change(bool down) {
-      if (down) m.feedback(stick: true);
+      if (down) m.feedback(FeedbackCue.contact);
       setState(() => buttons = down ? buttons | bit : buttons & ~bit);
       if (connected) send('report', gamepadReport(m, buttons));
     }

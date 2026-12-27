@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monosa_fc/main.dart';
 
+import 'mavlink_fixtures.dart';
+
 void main() {
   testWidgets('reference screens', (t) async {
     t.view.devicePixelRatio = 1;
@@ -20,7 +22,13 @@ void main() {
       )..addFont(rootBundle.load('assets/plex.ttf'))).load();
     });
     final key = GlobalKey();
-    await t.pumpWidget(RepaintBoundary(key: key, child: const Monosa()));
+    final receiver = TestReceiver();
+    await t.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: Monosa(receiver: receiver),
+      ),
+    );
     await t.runAsync(() async {
       for (final name in ['flight', 'terrain']) {
         await precacheImage(
@@ -31,6 +39,10 @@ void main() {
     });
     await t.pumpAndSettle();
     for (final label in [
+      'Dashboard',
+      'Vehicles',
+      'Live Flight',
+      'Live Telemetry',
       'Flight',
       'Map',
       'Telemetry',
@@ -38,16 +50,33 @@ void main() {
       'Settings',
       'Practice Mode',
       'Bluetooth',
-      'Demo',
+      'Fixture',
     ]) {
-      if (label == 'Demo') {
+      if (label == 'Vehicles') {
+        receiver.ingest(heartbeat, '192.0.2.1');
+        receiver.ingest(position, '192.0.2.1');
+        await t.pumpAndSettle();
+      }
+      if (label == 'Flight') {
+        await t.tap(find.text('Back'));
+        await t.pumpAndSettle();
+      }
+      if (label == 'Fixture') {
         await t.tap(find.text('Done'));
         await t.pumpAndSettle();
         await t.pumpWidget(
           RepaintBoundary(key: key, child: const Monosa(connected: true)),
         );
       }
-      await t.tap(find.text(label == 'Demo' ? 'Flight' : label).first);
+      final action = switch (label) {
+        'Dashboard' || 'Vehicles' => null,
+        'Live Flight' => 'MAVLink 42',
+        'Live Telemetry' => 'Telemetry',
+        'Flight' => 'Open Flight offline',
+        'Fixture' => 'Flight',
+        _ => label,
+      };
+      if (action != null) await t.tap(find.text(action).first);
       await t.pumpAndSettle();
       final boundary =
           key.currentContext!.findRenderObject() as RenderRepaintBoundary;
@@ -65,5 +94,6 @@ void main() {
       });
     }
     await t.pumpWidget(const SizedBox());
+    receiver.dispose();
   });
 }

@@ -40,7 +40,7 @@ class _StickState extends State<Stick> {
           onPointerDown: (e) {
             if (pointer != null && active) return;
             pointer = e.pointer;
-            m.feedback(stick: true);
+            m.feedback(FeedbackCue.contact);
             drag(e);
           },
           onPointerMove: drag,

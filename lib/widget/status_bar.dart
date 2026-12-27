@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
 import '../config/style.dart';
+import '../util/controller.dart';
+import 'button.dart';
 
 class VehicleStatus extends StatelessWidget {
+  final Controller controller;
+  final VoidCallback onBack;
   final double left;
   final bool connected;
   final bool practice;
+  final String? droneName;
   const VehicleStatus({
     super.key,
+    required this.controller,
+    required this.onBack,
     required this.left,
     required this.connected,
     this.practice = false,
+    this.droneName,
   });
 
   @override
@@ -27,6 +35,18 @@ class VehicleStatus extends StatelessWidget {
       child: Row(
         spacing: 24,
         children: [
+          KeyBox(
+            controller,
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RotatedBox(quarterTurns: 1, child: sym('arrow_downward', 20)),
+                FittedBox(fit: BoxFit.scaleDown, child: txt('Back', 14)),
+              ],
+            ),
+            onBack,
+            width: 48,
+          ),
           Expanded(
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -50,7 +70,11 @@ class VehicleStatus extends StatelessWidget {
                   const SizedBox(width: 24),
                   if (practice)
                     pair('gamepad', 'Practice Mode')
-                  else if (connected) ...[
+                  else if (connected && droneName != null) ...[
+                    txt(droneName!),
+                    const SizedBox(width: 24),
+                    indicator('Connected'),
+                  ] else if (connected) ...[
                     indicator('In flight'),
                     const SizedBox(width: 48),
                     pair('my_location', 'Loiter'),
@@ -63,7 +87,7 @@ class VehicleStatus extends StatelessWidget {
               ),
             ),
           ),
-          if (connected) ...[
+          if (connected && droneName == null && !practice) ...[
             pair('sensors', 'MAVLink 2'),
             divider,
             const SizedBox(width: 0),

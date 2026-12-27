@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../config/style.dart';
+import '../util/mavlink.dart';
 
 class Telemetry extends StatelessWidget {
-  const Telemetry({super.key});
+  final Vehicle? vehicle;
+  const Telemetry({super.key, this.vehicle});
   Widget card(String icon, String title, Map<String, String> values) =>
       Expanded(
         child: Container(
@@ -22,12 +24,18 @@ class Telemetry extends StatelessWidget {
                   child: Row(
                     children: [
                       txt(e.key, 16, muted),
-                      const Spacer(),
-                      txt(
-                        e.value,
-                        16,
-                        e.key == values.keys.first ? lime : white,
-                        true,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FittedBox(
+                          alignment: Alignment.centerRight,
+                          fit: BoxFit.scaleDown,
+                          child: txt(
+                            e.value,
+                            16,
+                            e.key == values.keys.first ? lime : white,
+                            true,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -37,7 +45,49 @@ class Telemetry extends StatelessWidget {
         ),
       );
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    final v = vehicle;
+    if (v == null) return _sample();
+
+    String reading(double? value, String unit) =>
+        value == null ? 'N/A' : '${value.toStringAsFixed(1)} $unit';
+
+    return Padding(
+      padding: const EdgeInsets.all(28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 24,
+        children: [
+          Row(
+            children: [
+              txt('Telemetry', 34, white, false, true),
+              const Spacer(),
+              txt('Read-only', 16, muted),
+            ],
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 20,
+            children: [
+              card('sensors', 'MAVLink ${v.version}', {
+                'Vehicle': v.name,
+                'System ID': '${v.systemId}',
+                'Transport': v.transport,
+                'State': v.armed ? 'Armed' : 'Disarmed',
+              }),
+              card('height', 'Flight', {
+                'Altitude': reading(v.altitude, 'm'),
+                'Ground speed': reading(v.groundSpeed, 'm/s'),
+                'Vertical speed': reading(v.verticalSpeed, 'm/s'),
+              }),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sample() => Padding(
     padding: const EdgeInsets.all(28),
     child: Column(
       spacing: 16,

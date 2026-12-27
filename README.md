@@ -1,10 +1,16 @@
 # Monosa FC
 
-Monosa FC is a landscape-only Flutter simulator for iOS and Android. Use it to try a two-stick drone controller, inspect sample telemetry, and explore a PX4-style console.
+Monosa FC is a landscape Flutter app. Android and iOS can monitor live MAVLink telemetry over UDP. The app sends no commands to the drone.
 
-**Flight starts disconnected.** The [Drone not found screen](docs/pages/disconnected.md) disables both sticks, hides the camera and flight actions, and keeps the six instrument labels with unavailable values. Hardware discovery is not implemented. Map, Telemetry and Console still contain examples.
+## Open a drone on Android or iOS
 
-**Demo mode** is optional. The camera feed, map, flight state, link quality and telemetry are examples. Return, Hold and Land only reset the simulated controls and display a notice. The app sends no flight commands.
+1. Join the same trusted network as the drone or telemetry bridge. Configure it to send unsigned MAVLink 1 or 2 heartbeats to the phone’s IPv4 address on **UDP port 14550**. Send directly to the device (unicast). Wi-Fi association alone does not supply telemetry. On iOS, allow local network access if prompted.
+2. Open the [dashboard](docs/pages/drone_dashboard.md) and tap the row matching the vehicle system ID and sender IP. Flight opens immediately. Tap **Back** before the Monosa logo to choose another drone.
+3. Check the reported armed state and open **Telemetry**. Relative altitude and speeds require `GLOBAL_POSITION_INT`. Missing or stale readings show `N/A`. After five seconds without a heartbeat the app returns to the dashboard.
+
+This is a read-only receiver. It does not authenticate senders, request streams, join Wi-Fi or pair over BLE. For a different UDP port, run with `--dart-define=MAVLINK_PORT=14551` using the sender’s destination port. See [MAVLink discovery](docs/util/mavlink.md).
+
+**Open Flight offline** shows [disabled controls](docs/pages/disconnected.md). Offline Map, Telemetry and Console retain example content.
 
 [Feature and component guides](docs/README.md) · [Development guide](AGENTS.md) · [Architecture and builds](INFRASTRUCTURE.md) · [Monosa FC App in Figma](https://www.figma.com/design/n5HXdhJMUOk2ylKFVx4EGj/Monosa-FC-App?node-id=0-1)
 
@@ -30,28 +36,19 @@ If a debug session is already active, use hot reload for Dart UI edits. Native c
 
 ## Practice on Android
 
-Open **Settings → Practice Mode** to use the sticks locally or connect to a Mac as a Bluetooth gamepad. No demo flag or drone is needed. Android 9 or later and Bluetooth HID device support are required for wireless output. The Mac and game must accept a generic gamepad. See [pairing and troubleshooting](docs/pages/practice.md).
+Open **Settings → Practice Mode** to use the sticks locally or connect to a Mac as a Bluetooth gamepad. No drone is needed. Android 9 or later and Bluetooth HID device support are required for wireless output. The Mac and game must accept a generic gamepad. See [pairing and troubleshooting](docs/pages/practice.md).
 
-## Try the controller in demo mode
+## Controller tabs
 
-To explore the simulated connected view, use the following command on a new run. Omit the flag for the normal disconnected startup.
-
-```sh
-flutter run --dart-define=MONOSA_DEMO=true
-```
-
-1. Open **Flight**. Drag both sticks at once. The white corner strokes extend around each active stick.
-2. Release both sticks. Throttle stays where you left it. The other axes return to center.
-3. Open **Settings**, turn on **Hold both sticks on release**, and try again. This time both sticks keep their positions.
-4. Switch pages to reset the sticks. Settings last for the current session.
-
-| Right-side tab | What you can do |
+| Right-side tab | Live vehicle |
 | --- | --- |
-| Flight | Move the sticks, simulate a photo, toggle the recording timer and try Return, Hold or Land. |
-| Map | Inspect the example route, home marker and vehicle marker over terrain. |
-| Telemetry | Review a 60-second altitude trace, battery data, GPS position and MAVLink statistics. |
-| Console | Type a supported command or tap a shortcut. Use the up and down arrow keys to revisit submitted commands and shortcuts. |
-| Settings | Change the stick layout, response, value display, release behavior and feedback. |
+| Flight | View link status, arming state and instrument readings. Stick input is disabled. |
+| Map | View the instrument strip. Live mapping is unavailable. |
+| Telemetry | Inspect the selected system, protocol version, source address and reported motion. |
+| Console | Unavailable on live links. The offline console accepts local examples. |
+| Settings | Adjust controller preferences and open Android Practice Mode. |
+
+Use Practice Mode to try the stick settings. Switching pages resets input.
 
 ### Stick mapping
 
@@ -62,7 +59,7 @@ flutter run --dart-define=MONOSA_DEMO=true
 
 **Show stick values** starts on. The readout shows THR, YAW, PITCH and ROLL as signed input values from −100 to +100. A held input can keep the readout visible after release. These values describe controller input. The heading tape, horizon and vertical speed remain fixed.
 
-Sensitivity starts at **Medium** and the center dead zone at **5%**. Haptics start on, audio alerts off. Stick touches stay silent even when audio alerts are enabled.
+Sensitivity starts at **Medium** and the center dead zone at **5%**. Under **Settings → Haptic feedback**, turn vibrations on or off. [Haptics](docs/util/haptics.md) start on. Expect a light tap on stick contact, a medium tap when opening a drone and a stronger tap if the active link drops. Audio alerts start off. Stick touches stay silent even when audio alerts are enabled.
 
 ### Console commands
 
@@ -85,7 +82,7 @@ flutter analyze
 flutter test
 ```
 
-To render the five default screens, Android Practice Mode and the connected demo as PNGs on macOS or Linux, run the preview test with an output directory.
+To render the waiting dashboard, vehicle list, live Flight and Telemetry using test packets, five offline tabs, Android Practice Mode, Bluetooth dialog and the controller test fixture as PNGs on macOS or Linux, run the preview test with an output directory.
 
 ```sh
 mkdir -p build/previews
@@ -96,4 +93,4 @@ MONOSA_PREVIEWS="$PWD/build/previews" flutter test test/preview_test.dart
 
 The app bundles Space Grotesk, IBM Plex Mono and Google Material Symbols Outlined. Their licenses are in `assets/space-license.txt`, `assets/plex-license.txt` and `assets/icon-license.txt`.
 
-BLE discovery, Wi-Fi joining and MAVLink over UDP are future possibilities. They are outside the current simulator and require no setup.
+BLE discovery, automatic Wi-Fi joining and flight command transmission are outside this release.

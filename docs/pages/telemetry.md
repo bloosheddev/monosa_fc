@@ -2,10 +2,10 @@
 
 [All guides](../README.md) · [Source](../../lib/pages/telemetry.dart)
 
-The screen pairs a [relative altitude chart](altitude.md) with three [data cards](cards.md). Flight time is fixed at `12:48`. The page has no polling loop or live data source.
+With a live `vehicle`, the read-only [cards](cards.md) show its name, MAVLink version, system ID, transport, armed state and available measurements. Missing values read `N/A`. The page updates when the parent supplies new data.
 
-The [instrument strip](instruments.md) and [console](console.md) define their own example values. When editing a shared reading, compare all three screens.
+Without a vehicle, the screen pairs a [relative altitude chart](altitude.md) with three [data cards](cards.md). Flight time is fixed at `12:48`. These examples are fixed.
 
 ## Manual check
 
-Compare altitude and flight time with Flight. Wait a few seconds and confirm only the recording clock advances.
+Compare altitude and speeds with the [instrument strip](instruments.md). Verify that the live view never shows the example chart, flight time, battery or GPS data.

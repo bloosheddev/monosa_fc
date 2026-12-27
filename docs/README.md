@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [Contributor instructions](../AGENTS.md) · [Infrastructure](../INFRASTRUCTURE.md)
 
-Guides follow the folder structure in `lib/`. Each guide links to its source and includes a manual check. Flight opens disconnected. Android Practice Mode can send Bluetooth gamepad input independently. Use the [demo launch command](../README.md) for checks involving active sticks, camera controls, the HUD, flight actions or sample instrument values.
+Guides follow the folder structure in `lib/`. Each guide links to its source and includes a manual check. The drone dashboard opens first. Offline Flight stays disconnected. Android Practice Mode can send Bluetooth gamepad input independently. Both platforms list live devices from incoming MAVLink heartbeats.
 
 ## Dashboard
 
@@ -10,6 +10,7 @@ Guides follow the folder structure in `lib/`. Each guide links to its source and
 
 ## Screens · `pages/`
 
+- `drone_dashboard.dart` · [Drone dashboard and one-tap access](pages/drone_dashboard.md)
 - `practice.dart` · [Practice Mode and Bluetooth pairing](pages/practice.md)
 
 - `console.dart` · [MAVLink console](pages/console.md) · [Quick commands and responses](pages/commands.md) · [Console log, history and clipboard](pages/log.md)
@@ -27,6 +28,7 @@ Guides follow the folder structure in `lib/`. Each guide links to its source and
 ## Controller and feedback · `util/`
 
 - `alert_tone.dart` · [Audio alerts](util/audio.md)
+- `mavlink.dart` · [MAVLink discovery and telemetry](util/mavlink.md)
 - `gamepad.dart` · [Bluetooth gamepad reports](util/gamepad.md)
 - `controller.dart` · [Controller state and lifecycle](util/controller.md) · [Haptic feedback](util/haptics.md) · [Stick layout and axis mapping](util/mapping.md) · [Release, hold and cancellation](util/release.md) · [Sensitivity and center dead zone](util/response.md)
 
