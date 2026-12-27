@@ -5,15 +5,15 @@
 
 <p align="center">
   Read-only MAVLink telemetry for Android and iOS.<br>
-  On Android, practice with two virtual sticks or use your phone as a Bluetooth gamepad.
+  Practice with dual sticks on Android, locally or over Bluetooth.
 </p>
 
 <p align="center">
   <a href="#install">Install</a> ·
-  <a href="#try-it-without-a-drone">Try offline</a> ·
-  <a href="#connect-a-drone">Connect a drone</a> ·
-  <a href="#practice-on-android">Practice Mode</a> ·
-  <a href="#run-from-source">Run from source</a> ·
+  <a href="#try-it-without-a-drone">Offline</a> ·
+  <a href="#connect-a-drone">Connect</a> ·
+  <a href="#practice-on-android">Practice</a> ·
+  <a href="#run-from-source">Build</a> ·
   <a href="docs/README.md">Guides</a>
 </p>
 
@@ -153,7 +153,8 @@ On macOS or Linux, render all 12 screens with sample data for visual review.
 
 ```sh
 mkdir -p build/previews
-MONOSA_PREVIEWS="$PWD/build/previews" flutter test test/preview_test.dart
+MONOSA_PREVIEWS="$PWD/build/previews" \
+  flutter test test/preview_test.dart
 ```
 
 The README screenshots come from `flutter-Live Flight.png` and `flutter-Practice Mode.png` in that directory.
