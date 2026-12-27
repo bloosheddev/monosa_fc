@@ -70,6 +70,15 @@ Flutter requests landscape left and right, uses immersive mode and scales the 12
 
 The tone is a 55 ms, 820 Hz sine wave with gain 0.03, rendered as 2,640 mono samples at 48 kHz in signed 16-bit little-endian PCM. If the sample rate, encoding or header changes, update the Android reader and the waveform test together. Native channel changes require rebuilding the app.
 
+### Launcher icon
+
+The v0.1 launcher uses the M path from the [shared wordmark](lib/config/style.dart) shown on the [drone dashboard](lib/pages/drone_dashboard.dart). The white mark is centered by its geometric bounds on solid black. It spans 66% of the square canvas width and keeps the source's 36 × 24 proportions.
+
+- iOS uses opaque RGB PNGs in [AppIcon.appiconset](ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json), including the 1024 × 1024 App Store icon. Verify each PNG against its catalog size and scale.
+- Android's existing `@mipmap/ic_launcher` reference selects legacy PNGs at 48, 72, 96, 144 and 192 px from mdpi through xxxhdpi. On API 26 and later it selects the [adaptive icon](android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml). The [vector foreground](android/app/src/main/res/drawable/ic_launcher_foreground.xml) is 47.52 × 31.68 dp on a 108 dp layer. This keeps the mark at 66% of the 72 dp visible viewport and inside the centered 66 dp safe circle. [Android adaptive icon dimensions](https://developer.android.com/reference/android/graphics/drawable/AdaptiveIconDrawable)
+
+Rebuild and install to check the icon on the platform launcher. The launcher applies its own mask to the square artwork.
+
 ## Build configuration
 
 | Item | Project setting |

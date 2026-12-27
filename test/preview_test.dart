@@ -58,7 +58,7 @@ void main() {
         await t.pumpAndSettle();
       }
       if (label == 'Flight') {
-        await t.tap(find.text('Back'));
+        await t.tap(find.bySemanticsLabel('Back'));
         await t.pumpAndSettle();
       }
       if (label == 'Fixture') {

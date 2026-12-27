@@ -28,8 +28,8 @@ class VehicleStatus extends StatelessWidget {
     );
     return Container(
       height: 72,
-      padding: EdgeInsets.only(left: left + 28, right: 28),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.only(left: left + 12, right: 28),
+      foregroundDecoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: line)),
       ),
       child: Row(
@@ -37,14 +37,9 @@ class VehicleStatus extends StatelessWidget {
         children: [
           KeyBox(
             controller,
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                RotatedBox(quarterTurns: 1, child: sym('arrow_downward', 20)),
-                FittedBox(fit: BoxFit.scaleDown, child: txt('Back', 14)),
-              ],
-            ),
+            RotatedBox(quarterTurns: 1, child: sym('arrow_downward', 20)),
             onBack,
+            semanticLabel: 'Back',
             width: 48,
           ),
           Expanded(
@@ -53,23 +48,13 @@ class VehicleStatus extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Row(
                 children: [
-                  const CustomPaint(size: Size(36, 24), painter: _Monogram()),
-                  const SizedBox(width: 10),
-                  const Text(
-                    'MONOSA',
-                    style: TextStyle(
-                      fontFamily: 'Space',
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
-                      color: white,
-                    ),
-                  ),
+                  const SizedBox(width: 12),
+                  monosaWordmark(),
                   const SizedBox(width: 26),
                   divider,
                   const SizedBox(width: 24),
                   if (practice)
-                    pair('gamepad', 'Practice Mode')
+                    txt('Practice Mode')
                   else if (connected && droneName != null) ...[
                     txt(droneName!),
                     const SizedBox(width: 24),
@@ -109,29 +94,4 @@ class VehicleStatus extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Monogram extends CustomPainter {
-  const _Monogram();
-  @override
-  void paint(Canvas canvas, Size size) {
-    final mark = Path()
-      ..moveTo(0, 24)
-      ..lineTo(6, 0)
-      ..lineTo(13, 0)
-      ..lineTo(17, 10)
-      ..lineTo(27, 0)
-      ..lineTo(36, 0)
-      ..lineTo(30, 24)
-      ..lineTo(22, 24)
-      ..lineTo(25, 11)
-      ..lineTo(15, 21)
-      ..lineTo(11, 11)
-      ..lineTo(8, 24)
-      ..close();
-    canvas.drawPath(mark, Paint()..color = white);
-  }
-
-  @override
-  bool shouldRepaint(_Monogram old) => false;
 }

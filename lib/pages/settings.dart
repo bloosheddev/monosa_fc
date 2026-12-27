@@ -88,7 +88,7 @@ class Settings extends StatelessWidget {
               if (openPractice != null)
                 KeyBox(
                   m,
-                  actionLabel('gamepad', 'Practice Mode'),
+                  txt('Practice Mode', 15, white, false, true),
                   openPractice!,
                   width: 208,
                   height: 44,

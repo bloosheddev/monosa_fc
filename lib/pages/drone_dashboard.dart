@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../config/style.dart';
 import '../util/controller.dart';
@@ -14,7 +13,6 @@ class DroneDashboard extends StatelessWidget {
     required this.status,
     required this.onFlight,
     required this.onSettings,
-    required this.onPractice,
   });
 
   final Controller controller;
@@ -22,30 +20,17 @@ class DroneDashboard extends StatelessWidget {
   final ValueChanged<String> onOpen;
   final String status;
   final VoidCallback onFlight, onSettings;
-  final VoidCallback? onPractice;
 
   Widget _header() => Container(
     padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-    decoration: const BoxDecoration(
+    foregroundDecoration: const BoxDecoration(
       border: Border(bottom: BorderSide(color: line)),
     ),
     child: Row(
-      spacing: 12,
       children: [
-        SvgPicture.string(
-          '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="24">'
-          '<path fill="white" d="M0 24L6 0H13L17 10L27 0H36L30 24H22L25 11L15 21L11 11L8 24Z"/></svg>',
-        ),
-        txt('MONOSA', 22, white, false, true),
+        monosaWordmark(),
         const Spacer(),
-        KeyBox(
-          controller,
-          actionLabel('settings', 'Settings'),
-          onSettings,
-          width: 148,
-          height: 56,
-          fill: Colors.black,
-        ),
+        KeyBox.settings(controller, onSettings),
       ],
     ),
   );
@@ -119,27 +104,12 @@ class DroneDashboard extends StatelessWidget {
                                 const SizedBox(height: 10),
                           ),
                   ),
-                  Row(
-                    children: [
-                      KeyBox(
-                        controller,
-                        txt('Open Flight offline', 18, white, false, true),
-                        onFlight,
-                        width: 224,
-                        height: 60,
-                        fill: Colors.black,
-                      ),
-                      const Spacer(),
-                      if (onPractice != null)
-                        KeyBox(
-                          controller,
-                          actionLabel('gamepad', 'Practice Mode'),
-                          onPractice!,
-                          width: 196,
-                          height: 60,
-                          fill: Colors.black,
-                        ),
-                    ],
+                  KeyBox(
+                    controller,
+                    txt('Open Flight offline', 18, white, false, true),
+                    onFlight,
+                    width: 224,
+                    height: 60,
                   ),
                 ],
               ),

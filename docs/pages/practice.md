@@ -2,7 +2,7 @@
 
 [All guides](../README.md) · [Flutter screen](../../lib/pages/practice.dart) · [Gamepad mapping](../util/gamepad.md)
 
-Open **Settings → Practice Mode** on Android. Both sticks work locally without a Bluetooth connection. You can check movements using **Show stick values** and clear held input with **Center sticks**. This page does not arm a drone, transmit MAVLink or change the Flight connection.
+Open **Settings → Practice Mode** on Android. Both sticks work locally without a Bluetooth connection. You can check movements using **Show stick values** and clear held input with **Center sticks**. The Back arrow and the Settings button both return to Controller settings. This page does not arm a drone, transmit MAVLink or change the Flight connection.
 
 The larger pads scale with screen width. Open **Bluetooth** to manage pairing in a popup. Opening it centers both sticks and releases the face buttons. Closing it with **Done**, Android Back or a tap outside cancels unfinished setup and preserves an established connection. The popup closes automatically when the selected computer connects.
 

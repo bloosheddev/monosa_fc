@@ -5,7 +5,7 @@ Monosa FC is a landscape Flutter app. Android and iOS can monitor live MAVLink t
 ## Open a drone on Android or iOS
 
 1. Join the same trusted network as the drone or telemetry bridge. Configure it to send unsigned MAVLink 1 or 2 heartbeats to the phone’s IPv4 address on **UDP port 14550**. Send directly to the device (unicast). Wi-Fi association alone does not supply telemetry. On iOS, allow local network access if prompted.
-2. Open the [dashboard](docs/pages/drone_dashboard.md) and tap the row matching the vehicle system ID and sender IP. Flight opens immediately. Tap **Back** before the Monosa logo to choose another drone.
+2. Open the [dashboard](docs/pages/drone_dashboard.md) and tap the row matching the vehicle system ID and sender IP. Flight opens immediately. Tap the **Back** arrow before the Monosa logo to choose another drone.
 3. Check the reported armed state and open **Telemetry**. Relative altitude and speeds require `GLOBAL_POSITION_INT`. Missing or stale readings show `N/A`. After five seconds without a heartbeat the app returns to the dashboard.
 
 This is a read-only receiver. It does not authenticate senders, request streams, join Wi-Fi or pair over BLE. For a different UDP port, run with `--dart-define=MAVLINK_PORT=14551` using the sender’s destination port. See [MAVLink discovery](docs/util/mavlink.md).
@@ -36,7 +36,7 @@ If a debug session is already active, use hot reload for Dart UI edits. Native c
 
 ## Practice on Android
 
-Open **Settings → Practice Mode** to use the sticks locally or connect to a Mac as a Bluetooth gamepad. No drone is needed. Android 9 or later and Bluetooth HID device support are required for wireless output. The Mac and game must accept a generic gamepad. See [pairing and troubleshooting](docs/pages/practice.md).
+Tap **Settings** in the dashboard header or the right rail, then **Practice Mode** beside the Controller settings title. Use the sticks locally or connect to a Mac as a Bluetooth gamepad. No drone is needed. Android 9 or later and Bluetooth HID device support are required for wireless output. The Mac and game must accept a generic gamepad. See [pairing and troubleshooting](docs/pages/practice.md).
 
 ## Controller tabs
 

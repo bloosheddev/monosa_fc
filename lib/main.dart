@@ -257,7 +257,6 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
                                   onOpen: openDrone,
                                   onFlight: () => selectPage(flight),
                                   onSettings: () => selectPage(settings),
-                                  onPractice: openPractice,
                                 ),
                               ),
                             )
@@ -359,6 +358,8 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
                                 ),
                                 child: Column(
                                   children: [
+                                    // Keep the tabs at the same height on every page.
+                                    const SizedBox(height: 84),
                                     const Spacer(),
                                     for (int i = 0; i < 5; i++)
                                       Padding(

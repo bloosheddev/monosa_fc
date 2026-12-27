@@ -6,6 +6,7 @@ class KeyBox extends StatefulWidget {
   final Controller model;
   final Widget child;
   final VoidCallback tap;
+  final String? semanticLabel;
   final bool selected;
   final FeedbackCue cue;
   final Color fill;
@@ -16,12 +17,24 @@ class KeyBox extends StatefulWidget {
     this.child,
     this.tap, {
     super.key,
+    this.semanticLabel,
     this.width,
     this.height = 48,
     this.fill = panel,
     this.selected = false,
     this.cue = FeedbackCue.selection,
   });
+  KeyBox.settings(Controller model, VoidCallback tap, {Key? key})
+    : this(
+        model,
+        actionLabel('settings', 'Settings'),
+        tap,
+        key: key,
+        width: 148,
+        height: 56,
+        fill: Colors.black,
+      );
+
   @override
   State<KeyBox> createState() => _KeyBoxState();
 }
@@ -32,6 +45,7 @@ class _KeyBoxState extends State<KeyBox> {
   Widget build(BuildContext context) {
     final active = down || widget.selected;
     return Semantics(
+      label: widget.semanticLabel,
       button: true,
       selected: widget.selected,
       child: GestureDetector(

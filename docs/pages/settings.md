@@ -12,7 +12,7 @@ Settings changes the shared [controller](../util/controller.md) for this session
 
 The page uses [tabs and switches](switches.md). Preferences survive page changes and reset when the dashboard is recreated.
 
-On Android, **Practice Mode** opens the [practice screen](practice.md). The current stick settings apply to both local practice and wireless gamepad output.
+On Android, the 208 × 44 **Practice Mode** button sits beside the title, aligned with the right edge of the response card. This text-only action is the entry point to the [practice screen](practice.md). The current stick settings apply to both local practice and wireless gamepad output. iOS omits this button.
 
 ## Manual check
 

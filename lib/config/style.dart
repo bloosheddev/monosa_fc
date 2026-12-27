@@ -8,6 +8,28 @@ const lime = Color(0xffbbf76d),
     edge = Color(0xff686b70),
     line = Color(0xff333538),
     white = Colors.white;
+
+Widget monosaWordmark() => Row(
+  mainAxisSize: MainAxisSize.min,
+  spacing: 10,
+  children: [
+    SvgPicture.string(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="24">'
+      '<path fill="white" d="M0 24L6 0H13L17 10L27 0H36L30 24H22L25 11L15 21L11 11L8 24Z"/></svg>',
+    ),
+    const Text(
+      'MONOSA',
+      style: TextStyle(
+        fontFamily: 'Space',
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 2,
+        color: white,
+      ),
+    ),
+  ],
+);
+
 Widget sym(String name, [double size = 24, Color color = white]) =>
     SvgPicture.asset(
       'assets/symbols/$name.svg',
